@@ -5,7 +5,7 @@
     "news": {
       "0.11.0": {
         "en": "feat: web components – camera and widget are chosen from a list (selectSendTo; AURA 0.113.2+, vis-2 2.20.10+), widgets set up before keep working",
-        "de": "Feat: Webkomponenten — Kamera und Widget aus einer Liste (SelectSendTo; AURA 0.113.2+, vis-2 2.20.10+), Widgets vorher weiter",
+        "de": "Neu: Web-Komponenten – Kamera und Widget werden aus einer Liste gewählt (selectSendTo; AURA ab 0.113.2, vis-2 ab 2.20.10), eingerichtete Widgets laufen weiter",
         "ru": "feat: веб-компоненты — камера и виджет выбираются из списка (SelectSendTo; AURA 0.113.2+, vis-2 2.20.10+), виджеты настроены перед началом работы",
         "pt": "feat: componentes web — câmera e widget são escolhidos em uma lista (SelectSendTo; AURA 0.113.2+, vis-2 2.20.10+) e configurados antes de trabalhar",
         "nl": "prestatie: webcomponenten — camera en widget worden gekozen uit een lijst (SelectSendTo; AURA 0.113.2+, vis-2 2.20.10+), widgets worden ingesteld voordat ze blijven werken",
