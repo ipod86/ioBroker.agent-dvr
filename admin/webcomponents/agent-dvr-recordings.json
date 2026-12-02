@@ -44,9 +44,9 @@
         ]
       },
       "widget": {
-        "type": "objectId",
-        "types": "state",
-        "root": "agent-dvr",
+        "type": "selectSendTo",
+        "command": "getWidgets",
+        "jsonData": "{\"kind\":\"recordings\"}",
         "label": {
           "en": "Widget",
           "de": "Widget"
@@ -58,9 +58,8 @@
         "hidden": "data.mode === 'custom'"
       },
       "camera": {
-        "type": "objectId",
-        "types": "device",
-        "root": "agent-dvr",
+        "type": "selectSendTo",
+        "command": "getCameras",
         "label": {
           "en": "Camera",
           "de": "Kamera"

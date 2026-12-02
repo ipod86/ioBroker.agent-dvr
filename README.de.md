@@ -19,7 +19,7 @@ Verbindet ioBroker mit [AgentDVR](https://www.ispyconnect.com): erkennt automati
 ## Highlights
 
 ### Widgets (Web-Komponenten) für AURA, vis-2, devices und andere Visualisierungen
-Aufnahmen-Galerie, Live-Kachel und Live-Übersicht gibt es auch als Web-Komponenten (`@iobroker/web-components`). AURA (ab 0.106.0, empfohlen ab 0.112.0), vis-2 (ab 2.20.7), der Geräte-Adapter devices (ab 4.3.0) und jede andere Visualisierung, die Web-Komponenten unterstützt, bieten sie in ihrer Widget-Auswahl an – ohne HTML-Bindung. Sie zeichnen direkt im Browser statt die HTML-Datenpunkte anzuzeigen, ein Aktualisieren schließt daher nie einen offenen Player.
+Aufnahmen-Galerie, Live-Kachel und Live-Übersicht gibt es auch als Web-Komponenten (`@iobroker/web-components`). AURA (ab 0.106.0, empfohlen ab 0.112.0), vis-2 (ab 2.20.7), der Geräte-Adapter devices (ab 4.3.0) und jede andere Visualisierung, die Web-Komponenten unterstützt, bieten sie in ihrer Widget-Auswahl an – ohne HTML-Bindung. Sie zeichnen direkt im Browser statt die HTML-Datenpunkte anzuzeigen, ein Aktualisieren schließt daher nie einen offenen Player. Kamera und Widget werden aus einer Liste des Adapters gewählt (AURA ab 0.113.2, vis-2 ab 2.20.10); ältere Versionen und andere Visualisierungen zeigen stattdessen ein Textfeld für die Objekt-ID. Bereits eingerichtete Widgets laufen unverändert weiter.
 - **Agent DVR Aufnahmen** – die Aufnahmen-Galerie einer Kamera, mit Suche und Tag-Filter, eingebautem Player oder externer Player-URL
 - **Agent DVR Live-Kamera** – die Live-Kachel einer Kamera; das Vorschaubild erneuert sich im Browser, ein Klick öffnet den Livestream
 - **Agent DVR Live-Übersicht** – die Live-Kacheln aller Kameras einer Instanz
@@ -650,6 +650,9 @@ z. B. `http://192.168.1.10:8082/agent-dvr.0/photos/cam_8_Reolink/grab1.jpg` (ebe
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (ipod86) feat: Web-Komponenten – Kamera und Widget aus einer Liste wählbar (selectSendTo; AURA ab 0.113.2, vis-2 ab 2.20.10), eingerichtete Widgets laufen weiter
+
 ### 0.10.0 (2026-11-16)
 * (ipod86) Neu: Tab „Benachrichtigungen“ – Kamera offline/wieder online, Server offline, Erkennung von Person/Tier/Fahrzeug/Sonstigem, neue Aufnahme über das ioBroker-Benachrichtigungssystem (notification-manager), jeweils einzeln wählbar
 * (ipod86) Neu: pro Kamera wählbar, welche benachrichtigt (Häkchenliste, bleibt beim Umbenennen in Agent DVR erhalten)
