@@ -302,7 +302,8 @@ function initRoot(root){
     var base=img.getAttribute('data-base');
     var sec=parseInt(img.getAttribute('data-refresh'),10)||0;
     if(!base||sec<=0)return;
-    setInterval(function(){img.src=base+'&ts='+Date.now();},sec*1000);
+    // stops by itself once the image is gone (view re-rendered), so no orphaned timers keep loading snapshots
+    var t=setInterval(function(){if(!img.isConnected){clearInterval(t);return;}img.src=base+'&ts='+Date.now();},sec*1000);
   })(imgs[i]);
 }
 function scan(){var roots=document.querySelectorAll('.advgrid');for(var i=0;i<roots.length;i++)initRoot(roots[i]);}

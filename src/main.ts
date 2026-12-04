@@ -454,6 +454,7 @@ function advScriptBootstrap(scriptClass: string, scanFnName: string): string {
 // inside this template string sent to the client - it is not adapter backend
 // code and has no relation to this.setInterval()/adapter.setInterval(), which
 // only exist for intervals running in the adapter's own Node.js process.
+// Each interval clears itself when its image has left the page.
 const ADV_LIVE_REFRESH_CODE = `
 (function(){
 function initRoot(root){
@@ -464,7 +465,8 @@ function initRoot(root){
     var base=img.getAttribute('data-base');
     var sec=parseInt(img.getAttribute('data-refresh'),10)||0;
     if(!base||sec<=0)return;
-    setInterval(function(){img.src=base+'&ts='+Date.now();},sec*1000);
+    // stops by itself once the image is gone (view re-rendered), so no orphaned timers keep loading snapshots
+    var t=setInterval(function(){if(!img.isConnected){clearInterval(t);return;}img.src=base+'&ts='+Date.now();},sec*1000);
   })(imgs[i]);
 }
 function scan(){var roots=document.querySelectorAll('.advgrid');for(var i=0;i<roots.length;i++)initRoot(roots[i]);}
