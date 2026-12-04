@@ -9,7 +9,7 @@ updates:
     directory: '/'
     schedule:
       interval: 'cron'
-      cron: '5 0 3 * *'
+      cronjob: '5 0 3 * *'
       timezone: 'Europe/Berlin'
     open-pull-requests-limit: 15
     assignees:
@@ -26,7 +26,7 @@ updates:
     directory: '/src-admin'
     schedule:
       interval: 'cron'
-      cron: '5 0 3 * *'
+      cronjob: '5 0 3 * *'
       timezone: 'Europe/Berlin'
     open-pull-requests-limit: 15
     assignees:
@@ -39,7 +39,7 @@ updates:
     directory: '/src-webcomponents'
     schedule:
       interval: 'cron'
-      cron: '5 0 3 * *'
+      cronjob: '5 0 3 * *'
       timezone: 'Europe/Berlin'
     open-pull-requests-limit: 15
     assignees:
@@ -52,7 +52,7 @@ updates:
     directory: '/'
     schedule:
       interval: 'cron'
-      cron: '5 0 3 * *'
+      cronjob: '5 0 3 * *'
       timezone: 'Europe/Berlin'
     open-pull-requests-limit: 15
     assignees:
