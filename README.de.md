@@ -175,6 +175,22 @@ Hier wird jeder Kamera individuell eine Stream-Quelle zugewiesen. Das Dropdown l
 | MP4 / FLV mit Ton *(AgentDVR)* | FLV-Stream über ioBroker proxied mit flv.js — inklusive Ton, korrektes Seitenverhältnis |
 | *Streamname* *(go2rtc)* | WebRTC/MSE-Stream von go2rtc — flüssig, geringe Latenz, Ton-Unterstützung |
 
+**Welche Variante?**
+
+| | MJPEG | MP4 / FLV | go2rtc |
+|---|---|---|---|
+| Weg zum Browser | direkt von AgentDVR (mit Medien-Proxy über ioBroker) | immer über ioBroker | immer über ioBroker (WebSocket) |
+| Start / Latenz | sofort, sehr gering | einige Sekunden Anlauf und Puffer | schnell, gering |
+| Ton | nein | ja | ja |
+| Datenmenge | hoch (Einzelbilder) | gering (H.264) | gering (H.264) |
+| Last auf ioBroker | keine (ohne Medien-Proxy) | jeder Stream läuft durch den Webserver | WebSocket-Weiterleitung |
+| Browser | alle | braucht Media Source (flv.js); ältere iPhones/iPads in Safari können scheitern | alle aktuellen |
+| Zusätzliche Software | nein | nein | go2rtc-Server |
+
+Empfehlung: MJPEG für die schnelle Übersicht im Heimnetz, MP4 wenn Ton gebraucht wird oder die Bandbreite knapp ist, go2rtc für die beste Qualität, wenn ohnehin ein go2rtc-Server läuft.
+
+> **Hinweis: höchstens 6 Streams pro Server.** Browser öffnen über normales HTTP höchstens 6 gleichzeitige Verbindungen zum selben Server (Adresse + Port). Jede MJPEG- und jede MP4-Kachel hält eine solche Verbindung dauerhaft offen. Ab der 7. Kachel zum selben Server bleibt die Kachel leer — ohne Fehlermeldung und ohne Logeintrag. MJPEG ohne Medien-Proxy zählt beim AgentDVR-Server, MP4 (und MJPEG mit Medien-Proxy) beim ioBroker-Server. Abhilfe bei mehr als 6 Kameras: Kameras auf beide Varianten verteilen (z. B. 6× MJPEG direkt + Rest MP4), einzelne Kameras auf go2rtc stellen (WebSocket, zählt nicht mit) oder Kameras im Filter ausblenden.
+
 Die go2rtc-Streamnamen werden automatisch vom go2rtc-Server abgerufen, wenn das Admin-UI geöffnet ist. Falls der Browser go2rtc nicht direkt erreichen kann (z. B. Mixed-Content bei HTTPS), holt der Adapter sie serverseitig als Fallback.
 
 **go2rtc-URL** *(erscheint nur, wenn mindestens eine Kamera einen go2rtc-Stream nutzt)*
