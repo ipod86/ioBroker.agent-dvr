@@ -167,12 +167,10 @@ function findWH(obj, depth) {
   return null;
 }
 function detectOt(elem) {
-  var _a, _b, _c;
-  const v = (_c = (_b = (_a = elem.typeID) != null ? _a : elem.ot) != null ? _b : elem.objectTypeID) != null ? _c : elem.type;
+  const v = elem.typeID ?? elem.ot ?? elem.objectTypeID ?? elem.type;
   return v === 1 || v === 2 ? v : 2;
 }
 function findDevices(json) {
-  var _a;
   const list = Array.isArray(json.objectList) ? json.objectList : [];
   const out = [];
   for (const e of list) {
@@ -180,7 +178,7 @@ function findDevices(json) {
       continue;
     }
     const el = e;
-    const rawId = (_a = el.id) != null ? _a : el.oid;
+    const rawId = el.id ?? el.oid;
     if (rawId === void 0 || rawId === null) {
       continue;
     }
@@ -191,12 +189,12 @@ function findDevices(json) {
   return out;
 }
 function advCssVars(c) {
-  const cardBg = (c == null ? void 0 : c.cardBg) || "rgba(127,127,127,.15)";
-  const tagBg = (c == null ? void 0 : c.tagBg) || "rgba(0,0,0,.55)";
-  const tagText = (c == null ? void 0 : c.tagText) || "#fff";
-  const accent = (c == null ? void 0 : c.accent) || "#8ab4f8";
-  const modalBg = (c == null ? void 0 : c.modalBg) || "#1c1c1e";
-  const radius = (c == null ? void 0 : c.radius) != null ? `${c.radius}px` : "8px";
+  const cardBg = c?.cardBg || "rgba(127,127,127,.15)";
+  const tagBg = c?.tagBg || "rgba(0,0,0,.55)";
+  const tagText = c?.tagText || "#fff";
+  const accent = c?.accent || "#8ab4f8";
+  const modalBg = c?.modalBg || "#1c1c1e";
+  const radius = c?.radius != null ? `${c.radius}px` : "8px";
   return `--adv-card-bg:${cardBg};--adv-tag-bg:${tagBg};--adv-tag-color:${tagText};--adv-accent:${accent};--adv-modal-bg:${modalBg};--adv-radius:${radius};`;
 }
 function galleryCss(minCol, maxW, compact = false, colors) {
@@ -372,22 +370,20 @@ class AgentDvr extends utils.Adapter {
   }
   // ---- lifecycle ----
   async ensureWebInstance() {
-    var _a;
     const instanceId = `system.adapter.${this.namespace}`;
     const obj = await this.getForeignObjectAsync(instanceId);
-    if (obj && !((_a = obj.native) == null ? void 0 : _a.webInstance)) {
+    if (obj && !obj.native?.webInstance) {
       await this.extendForeignObjectAsync(instanceId, { native: { webInstance: "*" } });
       this.log.info("webInstance set \u2014 web adapter will reload the extension");
     }
   }
   async onReady() {
-    var _a;
     void this.setState("info.connection", false, true);
     await this.ensureWebInstance();
     const sysConfig = await this.getForeignObjectAsync("system.config");
-    const rawLang = (_a = sysConfig == null ? void 0 : sysConfig.common) == null ? void 0 : _a.language;
-    this.wt = (0, import_widget_i18n.getWidgetLabels)(rawLang != null ? rawLang : "en");
-    this.lang = rawLang != null ? rawLang : "en";
+    const rawLang = sysConfig?.common?.language;
+    this.wt = (0, import_widget_i18n.getWidgetLabels)(rawLang ?? "en");
+    this.lang = rawLang ?? "en";
     const pollSeconds = Math.max(5, Math.min(3600, this.config.pollSeconds || 30));
     this.baseUrl = `http://${this.config.serverIp}:${this.config.port || 8090}`;
     if (this.config.user || this.config.pass) {
@@ -436,7 +432,6 @@ class AgentDvr extends utils.Adapter {
     callback();
   }
   onMessage(obj) {
-    var _a;
     if (!obj) {
       return;
     }
@@ -451,7 +446,7 @@ class AgentDvr extends utils.Adapter {
       const opts = this.lastCamNames.map((c) => ({ value: `${this.namespace}.${c.key}`, label: c.name }));
       this.sendTo(obj.from, obj.command, opts, obj.callback);
     } else if (obj.command === "getWidgets") {
-      const msg = (_a = obj.message) != null ? _a : {};
+      const msg = obj.message ?? {};
       const kind = msg.kind === "live" ? "live" : "recordings";
       const opts = this.config.enableWidget ? this.lastCamNames.map((c) => ({ value: `${this.namespace}.${c.key}.widget_${kind}`, label: c.name })) : [];
       this.sendTo(obj.from, obj.command, opts, obj.callback);
@@ -542,7 +537,7 @@ class AgentDvr extends utils.Adapter {
     });
     const timeout = new Promise(
       (resolve) => this.setTimeout(() => {
-        httpReq == null ? void 0 : httpReq.destroy();
+        httpReq?.destroy();
         resolve({ streams: [], error: `Timeout fetching ${target.toString()}` });
       }, 3e3)
     );
@@ -570,8 +565,7 @@ class AgentDvr extends utils.Adapter {
   }
   apiGet(path2) {
     return new Promise((resolve) => {
-      var _a;
-      const rawTimeout = (_a = this.config.httpTimeoutMs) != null ? _a : 8e3;
+      const rawTimeout = this.config.httpTimeoutMs ?? 8e3;
       const timeout = Math.max(1e3, Math.min(3e4, rawTimeout));
       if (timeout !== rawTimeout) {
         this.log.debug(`httpTimeoutMs ${rawTimeout} clamped to ${timeout} ms`);
@@ -614,8 +608,7 @@ class AgentDvr extends utils.Adapter {
   }
   apiGetBuffer(path2) {
     return new Promise((resolve) => {
-      var _a;
-      const rawTimeout = (_a = this.config.httpTimeoutMs) != null ? _a : 8e3;
+      const rawTimeout = this.config.httpTimeoutMs ?? 8e3;
       const timeout = Math.max(1e3, Math.min(3e4, rawTimeout));
       if (timeout !== rawTimeout) {
         this.log.debug(`httpTimeoutMs ${rawTimeout} clamped to ${timeout} ms`);
@@ -884,15 +877,14 @@ class AgentDvr extends utils.Adapter {
   // Pulses <cam>.events.webhook right away — before the poll — so scripts can grab a photo
   // at the moment of the alert, then refreshes all data.
   async onWebhook(val) {
-    var _a, _b, _c;
     let q = {};
     try {
-      q = JSON.parse(String(val != null ? val : "{}"));
+      q = JSON.parse(String(val ?? "{}"));
     } catch {
     }
-    await this.setStateAsync("system.webhook", { val: String(val != null ? val : ""), ack: true });
-    const oid = `${(_a = q.oid) != null ? _a : ""}`;
-    const ot = `${(_b = q.ot) != null ? _b : "2"}`;
+    await this.setStateAsync("system.webhook", { val: String(val ?? ""), ack: true });
+    const oid = `${q.oid ?? ""}`;
+    const ot = `${q.ot ?? "2"}`;
     const dev = [...this.devById.values()].find((d) => String(d.oid) === oid && String(d.ot) === ot);
     if (dev) {
       const fid = this.deviceFolder(dev);
@@ -915,7 +907,7 @@ class AgentDvr extends utils.Adapter {
       }
       await this.setStateAsync(paramsId, { val: JSON.stringify(q), ack: true });
       const cooldownMs = 2e4;
-      if (Date.now() - ((_c = this.webhookLast[key]) != null ? _c : 0) >= cooldownMs) {
+      if (Date.now() - (this.webhookLast[key] ?? 0) >= cooldownMs) {
         this.webhookLast[key] = Date.now();
         await this.ensureFlag(`${fid}.events.webhook`, "Webhook alert (AgentDVR action)");
         await this.pulse(`${fid}.events.webhook`);
@@ -993,10 +985,9 @@ class AgentDvr extends utils.Adapter {
     this.ensuredFolders.add(ch);
   }
   async saveAlertPhoto(oid, fid) {
-    var _a, _b;
     const img = await this.apiGetBuffer(`/photo.jpg?oid=${oid}`);
     if (!img.ok || !img.data) {
-      this.log.warn(`Alert photo cam ${oid} not fetched: ${(_a = img.error) != null ? _a : "empty response"}`);
+      this.log.warn(`Alert photo cam ${oid} not fetched: ${img.error ?? "empty response"}`);
       return;
     }
     const ch = `${fid}.alertPhotos`;
@@ -1007,7 +998,7 @@ class AgentDvr extends utils.Adapter {
         const prev = await this.readFileAsync(this.namespace, `${fid}/grab${i}.jpg`);
         await this.writeFileAsync(this.namespace, `${fid}/grab${i + 1}.jpg`, prev.file);
         const ts = await this.getStateAsync(`${ch}.ts${i}`);
-        await this.setStateAsync(`${ch}.ts${i + 1}`, { val: (_b = ts == null ? void 0 : ts.val) != null ? _b : null, ack: true });
+        await this.setStateAsync(`${ch}.ts${i + 1}`, { val: ts?.val ?? null, ack: true });
         await this.setStateAsync(`${ch}.grab${i + 1}`, { val: this.alertPhotoPath(fid, i + 1), ack: true });
         await this.setStateAsync(`${ch}.uri${i + 1}`, { val: this.alertPhotoUri(fid, i + 1), ack: true });
         await this.setStateAsync(`${ch}.url${i + 1}`, { val: await this.alertPhotoUrl(fid, i + 1), ack: true });
@@ -1066,39 +1057,32 @@ class AgentDvr extends utils.Adapter {
   // Base URL of the web instance that serves this adapter's extension — prefers plain http,
   // since TV and kiosk apps often reject self-signed certificates.
   async findWebBaseUrl() {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     try {
       const view = await this.getObjectViewAsync("system", "instance", {
         startkey: "system.adapter.web.",
         endkey: "system.adapter.web.\u9999"
       });
       const own = await this.getForeignObjectAsync(`system.adapter.${this.namespace}`);
-      const loadedBy = String((_b = (_a = own == null ? void 0 : own.native) == null ? void 0 : _a.webInstance) != null ? _b : "*");
+      const loadedBy = String(own?.native?.webInstance ?? "*");
       const chosen = this.config.photoWebInstance || "";
-      const webs = view.rows.map((r) => r.value).filter((o) => {
-        var _a2;
-        return ((_a2 = o == null ? void 0 : o.common) == null ? void 0 : _a2.enabled) && (loadedBy === "*" || o._id === `system.adapter.${loadedBy}`);
-      }).filter((o) => !chosen || o._id === `system.adapter.${chosen}`).sort((a, b) => {
-        var _a2, _b2;
-        return Number(!!((_a2 = a.native) == null ? void 0 : _a2.secure)) - Number(!!((_b2 = b.native) == null ? void 0 : _b2.secure));
-      });
+      const webs = view.rows.map((r) => r.value).filter((o) => o?.common?.enabled && (loadedBy === "*" || o._id === `system.adapter.${loadedBy}`)).filter((o) => !chosen || o._id === `system.adapter.${chosen}`).sort((a, b) => Number(!!a.native?.secure) - Number(!!b.native?.secure));
       const web = webs[0];
       if (!web) {
         return "";
       }
-      let host = String((_d = (_c = web.native) == null ? void 0 : _c.bind) != null ? _d : "");
+      let host = String(web.native?.bind ?? "");
       if (!host || host === "0.0.0.0" || host === "::") {
         const hostObj = await this.getForeignObjectAsync(`system.host.${web.common.host}`);
-        const addrs = ((_f = (_e = hostObj == null ? void 0 : hostObj.common) == null ? void 0 : _e.address) != null ? _f : []).filter(
+        const addrs = (hostObj?.common?.address ?? []).filter(
           (a) => /^\d+\.\d+\.\d+\.\d+$/.test(a) && !a.startsWith("127.")
         );
-        host = (_g = addrs[0]) != null ? _g : "";
+        host = addrs[0] ?? "";
       }
       if (!host) {
         return "";
       }
-      const proto = ((_h = web.native) == null ? void 0 : _h.secure) ? "https" : "http";
-      return `${proto}://${host}:${(_j = (_i = web.native) == null ? void 0 : _i.port) != null ? _j : 8082}`;
+      const proto = web.native?.secure ? "https" : "http";
+      return `${proto}://${host}:${web.native?.port ?? 8082}`;
     } catch (e) {
       this.log.debug(`Web base URL not found: ${e.message}`);
       return "";
@@ -1117,11 +1101,10 @@ class AgentDvr extends utils.Adapter {
   // Detects ffmpeg (configured path → PATH → common locations) and writes info.ffmpeg.
   // Concurrent calls share one run.
   runFfmpegDetection(configPath) {
-    var _a;
     if (this.ffmpegDetecting && configPath === void 0) {
       return this.ffmpegDetecting;
     }
-    const cfg = (_a = configPath != null ? configPath : this.config.ffmpegPath) != null ? _a : "";
+    const cfg = configPath ?? this.config.ffmpegPath ?? "";
     const run = (0, import_recording.detectFfmpeg)((0, import_recording.ffmpegCandidates)(cfg, process.platform)).catch(() => ({ found: false, version: "", path: "" })).then(async (found) => {
       const info = found.found ? { ...found, path: (0, import_recording.resolveOnPath)(found.path, process.platform) } : found;
       this.ffmpeg = info;
@@ -1177,23 +1160,22 @@ class AgentDvr extends utils.Adapter {
   // and the listed size stays the same between two checks (at most 10 minutes). false = adapter stops
   // or the recording disappeared.
   async waitRecordingFinished(oid, fn) {
-    var _a;
     const deadline = Date.now() + 10 * 6e4;
     let prev = -1;
     let waited = false;
     while (!this._pollStopped) {
       const res = await this.apiGet(`/q/getEvents?oid=${encodeURIComponent(String(oid))}&ot=2`);
       const json = asJson(res.data);
-      const events = Array.isArray(json == null ? void 0 : json.events) ? json.events : Array.isArray(json) ? json : [];
+      const events = Array.isArray(json?.events) ? json.events : Array.isArray(json) ? json : [];
       const ev = res.ok && json ? events.find((e) => e.fn === fn) : void 0;
       if (res.ok && json && !ev) {
         this.log.debug(`Recording ${fn} no longer listed`);
         return false;
       }
-      const size = Number((_a = ev == null ? void 0 : ev.sb) != null ? _a : 0);
+      const size = Number(ev?.sb ?? 0);
       const dev = [...this.devById.values()].find((x) => x.ot === 2 && String(x.oid) === String(oid));
-      const data = dev == null ? void 0 : dev.raw.data;
-      const recording = (data == null ? void 0 : data.recording) === true;
+      const data = dev?.raw.data;
+      const recording = data?.recording === true;
       if ((0, import_recording.recordingFinished)(prev, size, recording)) {
         if (waited) {
           this.log.debug(`Recording ${fn} finished (${(0, import_recording.fmtMb)(size)})`);
@@ -1225,11 +1207,10 @@ class AgentDvr extends utils.Adapter {
   }
   // Remuxes to MP4 if wanted and possible; otherwise (or on failure) the data is returned unchanged.
   async toWantedFormat(data, srcExt, wantMp4, maxBytes) {
-    var _a;
     if (!wantMp4 || srcExt === "mp4") {
       return { data, ext: srcExt };
     }
-    const ff = (_a = this.ffmpeg) != null ? _a : await this.runFfmpegDetection();
+    const ff = this.ffmpeg ?? await this.runFfmpegDetection();
     if (!ff.found) {
       if (!this.noFfmpegLogged) {
         this.noFfmpegLogged = true;
@@ -1331,7 +1312,7 @@ class AgentDvr extends utils.Adapter {
     await this.setStateAsync(`${ch}.uri${slot}`, { val: (0, import_recording.recordingUri)(this.namespace, fid, slot, ext), ack: true });
     await this.setStateAsync(`${ch}.url${slot}`, { val: await this.recordingWebUrl(fid, slot, ext), ack: true });
     await this.setStateAsync(`${ch}.name${slot}`, { val: name, ack: true });
-    await this.setStateAsync(`${ch}.ts${slot}`, { val: ts != null ? ts : null, ack: true });
+    await this.setStateAsync(`${ch}.ts${slot}`, { val: ts ?? null, ack: true });
   }
   async recordingWebUrl(fid, slot, ext) {
     if (this.webBaseUrl === void 0) {
@@ -1342,13 +1323,12 @@ class AgentDvr extends utils.Adapter {
   // Keeps the last N recordings per camera in the file storage (<namespace>/<fid>/rec1..N.mp4|mkv,
   // rec1 = newest), like the alert photos. ts1 is written last: the file is complete by then.
   async saveRecording(d, fid, ev) {
-    var _a, _b, _c, _d, _e;
-    const fn = (_a = ev.fn) != null ? _a : "";
+    const fn = ev.fn ?? "";
     if (!fn) {
       return;
     }
     const maxBytes = (0, import_recording.maxRecordingBytes)(this.config.recordingMaxSizeMb);
-    const listed = Number((_b = ev.sb) != null ? _b : 0);
+    const listed = Number(ev.sb ?? 0);
     if ((0, import_recording.exceedsLimit)(listed, maxBytes)) {
       this.log.info(`Recording ${fn} (${(0, import_recording.fmtMb)(listed)}) not stored: larger than ${(0, import_recording.fmtMb)(maxBytes)}`);
       return;
@@ -1361,7 +1341,7 @@ class AgentDvr extends utils.Adapter {
       if (dl.tooLarge) {
         this.log.info(`Recording ${fn} not stored: ${dl.error}`);
       } else {
-        this.log.warn(`Recording ${fn} not downloaded: ${(_c = dl.error) != null ? _c : "empty response"}`);
+        this.log.warn(`Recording ${fn} not downloaded: ${dl.error ?? "empty response"}`);
       }
       return;
     }
@@ -1392,11 +1372,11 @@ class AgentDvr extends utils.Adapter {
       }
       const name = await this.getStateAsync(`${ch}.name${i}`);
       const ts = await this.getStateAsync(`${ch}.ts${i}`);
-      await this.writeSlotStates(fid, i + 1, ext, String((_d = name == null ? void 0 : name.val) != null ? _d : ""), ts == null ? void 0 : ts.val);
+      await this.writeSlotStates(fid, i + 1, ext, String(name?.val ?? ""), ts?.val);
     }
     await this.deleteSlotFiles(fid, 1);
     await this.writeFileAsync(this.namespace, (0, import_recording.recordingStoragePath)(fid, 1, out.ext), out.data);
-    const tsMs = (parseFloat(String((_e = ev.c) != null ? _e : 0)) - 621355968e9) / 1e4;
+    const tsMs = (parseFloat(String(ev.c ?? 0)) - 621355968e9) / 1e4;
     await this.writeSlotStates(
       fid,
       1,
@@ -1492,7 +1472,7 @@ class AgentDvr extends utils.Adapter {
       try {
         const name1 = await this.getStateAsync(`${fid}.recordings.name1`).catch(() => null);
         const slot1 = await this.slotExt(fid, 1);
-        if (!(0, import_recording.needsInitialFill)(!!slot1, name1 == null ? void 0 : name1.val, ev.fn)) {
+        if (!(0, import_recording.needsInitialFill)(!!slot1, name1?.val, ev.fn)) {
           return;
         }
         this.log.debug(`Initial fill ${fid}: ${ev.fn}`);
@@ -1511,7 +1491,7 @@ class AgentDvr extends utils.Adapter {
       }
       for (let n = 1; n <= 3; n++) {
         const uri = await this.getStateAsync(`${fid}.recordings.uri${n}`).catch(() => null);
-        if (!(uri == null ? void 0 : uri.val)) {
+        if (!uri?.val) {
           continue;
         }
         await this.setStateAsync(`${fid}.recordings.url${n}`, {
@@ -1528,11 +1508,10 @@ class AgentDvr extends utils.Adapter {
   // a stored slot is used directly; otherwise it is downloaded into memory, remuxed if wanted and
   // written to the fixed per-camera file <cam>/send.mp4|mkv (overwritten each time).
   async provideRecording(msg, limitBytes, limitName) {
-    var _a, _b, _c, _d;
     const cams = [...this.devById.values()].filter((d) => d.ot === 2).map((d) => ({ oid: d.oid, name: d.name, fid: this.deviceFolder(d) }));
     const cam = (0, import_recording.findCamera)(msg.camera, cams);
     if (!cam) {
-      return { ok: false, error: `Unknown camera "${JSON.stringify((_a = msg.camera) != null ? _a : "")}"` };
+      return { ok: false, error: `Unknown camera "${JSON.stringify(msg.camera ?? "")}"` };
     }
     const wantMp4 = typeof msg.mp4 === "boolean" ? msg.mp4 : this.config.recordingMp4 !== false;
     const rawRec = msg.recording;
@@ -1551,16 +1530,16 @@ class AgentDvr extends utils.Adapter {
       }
       const evRes = await this.apiGet(`/q/getEvents?oid=${encodeURIComponent(String(cam.oid))}&ot=2`);
       const evJson = asJson(evRes.data);
-      const events = Array.isArray(evJson == null ? void 0 : evJson.events) ? evJson.events : Array.isArray(evJson) ? evJson : [];
+      const events = Array.isArray(evJson?.events) ? evJson.events : Array.isArray(evJson) ? evJson : [];
       const ev = rec === "last" ? events[0] : events.find((e) => e.fn === rec);
-      fn = rec === "last" ? (_b = ev == null ? void 0 : ev.fn) != null ? _b : "" : rec;
+      fn = rec === "last" ? ev?.fn ?? "" : rec;
       if (!fn) {
         return { ok: false, error: `No recording found for ${cam.fid}${evRes.ok ? "" : ` (${evRes.error})`}` };
       }
-      listedSize = Number((_c = ev == null ? void 0 : ev.sb) != null ? _c : 0);
+      listedSize = Number(ev?.sb ?? 0);
       for (let i = 1; i <= 3; i++) {
         const name = await this.getStateAsync(`${cam.fid}.recordings.name${i}`).catch(() => null);
-        if ((name == null ? void 0 : name.val) === fn) {
+        if (name?.val === fn) {
           slot = i;
           break;
         }
@@ -1572,7 +1551,7 @@ class AgentDvr extends utils.Adapter {
         const storagePath2 = (0, import_recording.recordingStoragePath)(cam.fid, slot, ext);
         const size = await this.storedFileSize(storagePath2);
         const name = await this.getStateAsync(`${cam.fid}.recordings.name${slot}`).catch(() => null);
-        const base = String((name == null ? void 0 : name.val) || `${cam.fid}_rec${slot}`).replace(/\.[^.]+$/, "");
+        const base = String(name?.val || `${cam.fid}_rec${slot}`).replace(/\.[^.]+$/, "");
         if ((0, import_recording.exceedsLimit)(size, limitBytes)) {
           return { ok: false, size, format: ext, error: `Recording is ${(0, import_recording.fmtMb)(size)} \u2014 ${limitName}` };
         }
@@ -1593,7 +1572,7 @@ class AgentDvr extends utils.Adapter {
       return {
         ok: false,
         size: dl.size,
-        error: dl.tooLarge ? `Recording ${fn}: ${dl.error} \u2014 ${limitName}` : `Recording ${fn} not downloaded: ${(_d = dl.error) != null ? _d : "empty response"}`
+        error: dl.tooLarge ? `Recording ${fn}: ${dl.error} \u2014 ${limitName}` : `Recording ${fn} not downloaded: ${dl.error ?? "empty response"}`
       };
     }
     const out = await this.toWantedFormat(dl.data, (0, import_recording.extOf)(fn), wantMp4, limitBytes);
@@ -1632,7 +1611,7 @@ class AgentDvr extends utils.Adapter {
       }
     }
     const f = await this.readFileAsync(this.namespace, storagePath).catch(() => null);
-    const file = f == null ? void 0 : f.file;
+    const file = f?.file;
     return file ? Buffer.isBuffer(file) ? file.length : Buffer.byteLength(file) : 0;
   }
   // Absolute path if the file storage is on this host's disk, else ''.
@@ -1644,7 +1623,7 @@ class AgentDvr extends utils.Adapter {
     if (this.webBaseUrl === void 0) {
       this.webBaseUrl = await this.findWebBaseUrl();
     }
-    const v = (0, import_recording.videoInfo)(data != null ? data : await this.readStoredFile(storagePath), format);
+    const v = (0, import_recording.videoInfo)(data ?? await this.readStoredFile(storagePath), format);
     return {
       ok: true,
       fileName,
@@ -1667,8 +1646,8 @@ class AgentDvr extends utils.Adapter {
         return await fs.promises.readFile(local);
       }
       const f = await this.readFileAsync(this.namespace, storagePath);
-      const file = f == null ? void 0 : f.file;
-      return Buffer.isBuffer(file) ? file : Buffer.from(file != null ? file : "");
+      const file = f?.file;
+      return Buffer.isBuffer(file) ? file : Buffer.from(file ?? "");
     } catch {
       return Buffer.alloc(0);
     }
@@ -1681,7 +1660,6 @@ class AgentDvr extends utils.Adapter {
     );
   }
   async sendRecording(msg) {
-    var _a, _b, _c;
     const target = typeof msg.target === "string" && msg.target ? msg.target : "telegram.0";
     if (!/^[a-z0-9_-]+\.\d+$/i.test(target)) {
       return { ok: false, error: `Invalid target "${target}" (expected an instance like telegram.0)` };
@@ -1697,11 +1675,11 @@ class AgentDvr extends utils.Adapter {
     if (!r.ok || !r.uri) {
       return r;
     }
-    if (telegram && ((_a = r.size) != null ? _a : 0) > import_recording.TELEGRAM_MAX_BYTES) {
+    if (telegram && (r.size ?? 0) > import_recording.TELEGRAM_MAX_BYTES) {
       return {
         ...r,
         ok: false,
-        error: `Recording is ${(0, import_recording.fmtMb)((_b = r.size) != null ? _b : 0)} \u2014 Telegram bots can only send files up to 50 MB`
+        error: `Recording is ${(0, import_recording.fmtMb)(r.size ?? 0)} \u2014 Telegram bots can only send files up to 50 MB`
       };
     }
     const payload = {
@@ -1737,7 +1715,7 @@ class AgentDvr extends utils.Adapter {
     if (result.timeout) {
       return { ...r, ok: false, error: `No answer from ${target} within 300 s` };
     }
-    this.log.debug(`Recording ${r.fileName} (${(0, import_recording.fmtMb)((_c = r.size) != null ? _c : 0)}) sent to ${target}`);
+    this.log.debug(`Recording ${r.fileName} (${(0, import_recording.fmtMb)(r.size ?? 0)}) sent to ${target}`);
     const res = result.res;
     return {
       ...r,
@@ -1795,7 +1773,6 @@ class AgentDvr extends utils.Adapter {
    * @param enabled camera switched on in Agent DVR
    */
   async trackCameraOffline(d, sfid, connected, enabled) {
-    var _a;
     const sinceId = `${sfid}.offlineSince`;
     const alarmId = `${sfid}.offlineAlarm`;
     if (!this.ensuredFolders.has(alarmId)) {
@@ -1829,12 +1806,12 @@ class AgentDvr extends utils.Adapter {
     if (!this.offlineRestored.has(key)) {
       const since = await this.getStateAsync(sinceId);
       const alarm = await this.getStateAsync(alarmId);
-      this.offline.restore(key, typeof (since == null ? void 0 : since.val) === "number" ? since.val : void 0, (alarm == null ? void 0 : alarm.val) === true);
+      this.offline.restore(key, typeof since?.val === "number" ? since.val : void 0, alarm?.val === true);
       this.offlineRestored.add(key);
     }
     const limit = (0, import_notify.offlineMinutes)(this.config) * 6e4;
     const ch = this.offline.update(key, connected, enabled, Date.now(), limit);
-    await this.setStateChangedAsync(sinceId, { val: (_a = ch.since) != null ? _a : null, ack: true });
+    await this.setStateChangedAsync(sinceId, { val: ch.since ?? null, ack: true });
     await this.setStateChangedAsync(alarmId, { val: ch.alarm, ack: true });
     if (ch.alarmStart) {
       this.log.warn(`Camera ${d.name} has not been connected for ${(0, import_notify.offlineMinutes)(this.config)} minutes`);
@@ -2001,19 +1978,15 @@ class AgentDvr extends utils.Adapter {
   }
   // ---- PTZ presets ----
   async buildPtzPresets(d, fid) {
-    var _a;
     const selectorId = `${fid}.control.ptz.preset`;
     if (!this.ptzPresetNames.has(d.oid)) {
       const res = await this.apiGet(`/command/ptzpresets?oid=${d.oid}&ot=2`);
       const json = asJson(res.data);
       const raw = json && Array.isArray(json.presets) ? json.presets : [];
-      const names2 = raw.map((p) => {
-        var _a2, _b;
-        return toStr((_b = (_a2 = p.name) != null ? _a2 : p.token) != null ? _b : "");
-      }).filter(Boolean);
+      const names2 = raw.map((p) => toStr(p.name ?? p.token ?? "")).filter(Boolean);
       this.ptzPresetNames.set(d.oid, names2);
     }
-    const names = (_a = this.ptzPresetNames.get(d.oid)) != null ? _a : [];
+    const names = this.ptzPresetNames.get(d.oid) ?? [];
     if (!names.length) {
       return;
     }
@@ -2030,15 +2003,14 @@ class AgentDvr extends utils.Adapter {
   }
   // ---- event formatting ----
   fmtEvent(ev, oid) {
-    var _a, _b, _c;
     const e = ev;
-    const fn = (_a = e.fn) != null ? _a : "";
+    const fn = e.fn ?? "";
     const dot = fn.lastIndexOf(".");
     const jpg = `${dot > 0 ? fn.slice(0, dot) : fn}_large.jpg`;
     const sizeMB = e.sb ? Math.round(Number(e.sb) / 1048576 * 100) / 100 : 0;
     const dur = e.d != null ? String(e.d) : "";
-    const tag = (_b = e.tg) != null ? _b : "";
-    const ms = (parseFloat(String((_c = e.c) != null ? _c : 0)) - 621355968e9) / 1e4;
+    const tag = e.tg ?? "";
+    const ms = (parseFloat(String(e.c ?? 0)) - 621355968e9) / 1e4;
     const ts = Number.isFinite(ms) ? Math.round(ms) : 0;
     const dt = new Date(ms);
     const two = (n) => String(n).padStart(2, "0");
@@ -2104,7 +2076,6 @@ class AgentDvr extends utils.Adapter {
   // Web-Komponenten lesen sie aus widget_config (Modus "aus den Adapter-Einstellungen").
   // Die Schluessel heissen wie die Einstellungen im Manifest der Komponenten.
   widgetComponentSettings() {
-    var _a;
     const c = this.config;
     return {
       widgetMode: c.widgetMode === "js" ? "js" : "nojs",
@@ -2125,7 +2096,7 @@ class AgentDvr extends utils.Adapter {
       colorTagText: c.widgetColorTagText || "",
       colorAccent: c.widgetColorAccent || "",
       colorModalBg: c.widgetColorModalBg || "",
-      borderRadius: (_a = c.widgetBorderRadius) != null ? _a : 8
+      borderRadius: c.widgetBorderRadius ?? 8
     };
   }
   // Writes a JSON data state for the web components - only when its content changed.
@@ -2335,7 +2306,6 @@ class AgentDvr extends utils.Adapter {
   }
   // ---- event data points ----
   async writeEventDps(d, fid, events) {
-    var _a, _b, _c, _d, _e, _f, _g;
     const oid = d.oid;
     await this.ensureFolder(`${fid}.events`, "Events", "channel");
     await this.ensureFolder(`${fid}.events.last`, "Last event", "channel");
@@ -2347,7 +2317,7 @@ class AgentDvr extends utils.Adapter {
     await this.writeLeaf(`${fid}.events.today`, todayCount);
     if (events.length) {
       const p = this.fmtEvent(events[0], oid);
-      const tsMs = (parseFloat(String((_a = events[0].c) != null ? _a : 0)) - 621355968e9) / 1e4;
+      const tsMs = (parseFloat(String(events[0].c ?? 0)) - 621355968e9) / 1e4;
       await this.writeLeaf(`${fid}.events.last.time`, `${p.date} ${p.time}`);
       await this.writeLeaf(`${fid}.events.last.timestamp`, Math.round(tsMs));
       await this.writeLeaf(`${fid}.events.last.tag`, p.tag);
@@ -2368,7 +2338,7 @@ class AgentDvr extends utils.Adapter {
     }
     await this.setStateAsync(jsonId, {
       val: JSON.stringify(
-        events.slice(0, Math.min(5e3, Math.max(1, (_b = this.config.dashMaxRec) != null ? _b : 200))).map((ev) => {
+        events.slice(0, Math.min(5e3, Math.max(1, this.config.dashMaxRec ?? 200))).map((ev) => {
           const p = this.fmtEvent(ev, oid);
           return {
             fn: p.fn,
@@ -2394,7 +2364,7 @@ class AgentDvr extends utils.Adapter {
     if (this.config.eventTagsDynamic) {
       const seen = /* @__PURE__ */ new Set();
       for (const ev of events) {
-        tokensOf((_c = ev.tg) != null ? _c : "").forEach((t) => seen.add(t));
+        tokensOf(ev.tg ?? "").forEach((t) => seen.add(t));
       }
       for (const t of seen) {
         if (ignore.includes(t)) {
@@ -2414,19 +2384,19 @@ class AgentDvr extends utils.Adapter {
         const i = events.findIndex((e) => e.fn === prev);
         newCount = i === -1 ? events.length : i;
       }
-      this.lastEventFn[oid] = (_d = events[0].fn) != null ? _d : "";
+      this.lastEventFn[oid] = events[0].fn ?? "";
     }
     const tags = /* @__PURE__ */ new Set();
     for (let i = 0; i < newCount && i < events.length; i++) {
-      tokensOf((_e = events[i].tg) != null ? _e : "").forEach((t) => tags.add(t));
+      tokensOf(events[i].tg ?? "").forEach((t) => tags.add(t));
     }
     const known = this.eventTagsSeen[oid];
     const nextKnown = /* @__PURE__ */ new Map();
     let lateTags = 0;
     for (const ev of events.slice(0, 20)) {
-      const fn = (_f = ev.fn) != null ? _f : "";
-      const cur = new Set(tokensOf((_g = ev.tg) != null ? _g : ""));
-      const before = known == null ? void 0 : known.get(fn);
+      const fn = ev.fn ?? "";
+      const cur = new Set(tokensOf(ev.tg ?? ""));
+      const before = known?.get(fn);
       if (!firstRun && before) {
         for (const t of cur) {
           if (!before.has(t) && !tags.has(t)) {
@@ -2463,7 +2433,6 @@ class AgentDvr extends utils.Adapter {
   }
   // ---- camera events + widget ----
   async updateCameraEvents(d, fid) {
-    var _a, _b, _c, _d;
     if (d.ot !== 2) {
       return;
     }
@@ -2519,9 +2488,9 @@ class AgentDvr extends utils.Adapter {
           this.ensuredFolders.add(wId);
         }
         const ev = events.slice(0, Math.max(1, this.config.widgetAnzahl || 50));
-        const f = (_a = ev[0]) != null ? _a : {};
-        const l = (_b = ev[ev.length - 1]) != null ? _b : {};
-        const sig = `${ev.length}|${(_c = f.fn) != null ? _c : ""}|${(_d = l.fn) != null ? _d : ""}`;
+        const f = ev[0] ?? {};
+        const l = ev[ev.length - 1] ?? {};
+        const sig = `${ev.length}|${f.fn ?? ""}|${l.fn ?? ""}`;
         if (this.widgetSig[wId] !== sig) {
           await this.setStateAsync(wId, { val: this.buildGalleryHtml(d, ev), ack: true });
           this.widgetSig[wId] = sig;
@@ -2533,7 +2502,6 @@ class AgentDvr extends utils.Adapter {
   }
   // ---- main poll ----
   async poll() {
-    var _a, _b;
     if (this.pollBusy) {
       this.log.debug("poll() skipped \u2014 previous run still in progress");
       return;
@@ -2676,7 +2644,7 @@ class AgentDvr extends utils.Adapter {
         for (const p of json.profiles) {
           if (p && typeof p === "object") {
             const po = p;
-            const ind = (_b = (_a = po.id) != null ? _a : po.ind) != null ? _b : po.index;
+            const ind = po.id ?? po.ind ?? po.index;
             const pname = po.name;
             if (typeof ind === "number" && (typeof pname === "string" || typeof pname === "number")) {
               states[ind] = String(pname);
@@ -2781,9 +2749,8 @@ class AgentDvr extends utils.Adapter {
     }
   }
   async runCommand(relId, entry, val) {
-    var _a, _b;
     if (entry.kind === "setProfile") {
-      const ind = typeof val === "number" ? val : parseInt(String(val != null ? val : ""), 10);
+      const ind = typeof val === "number" ? val : parseInt(String(val ?? ""), 10);
       if (!isNaN(ind)) {
         const url2 = `/command/setProfile?ind=${ind}`;
         const cmdRes2 = await this.apiGet(url2);
@@ -2798,7 +2765,7 @@ class AgentDvr extends utils.Adapter {
       return;
     }
     if (entry.kind === "levelCmd") {
-      const num = typeof val === "number" ? val : parseFloat(String(val != null ? val : ""));
+      const num = typeof val === "number" ? val : parseFloat(String(val ?? ""));
       if (!isNaN(num)) {
         const url2 = `${entry.path}?oid=${encodeURIComponent(String(entry.oid))}&ot=${encodeURIComponent(String(entry.ot))}&${entry.valueParam}=${Math.round(num)}`;
         const cmdRes2 = await this.apiGet(url2);
@@ -2819,8 +2786,8 @@ class AgentDvr extends utils.Adapter {
       return;
     }
     if (entry.kind === "ptzPreset") {
-      const idx = typeof val === "number" ? val : parseInt(String(val != null ? val : ""), 10);
-      const name = isNaN(idx) ? "" : (_b = ((_a = entry.presetNames) != null ? _a : [])[idx]) != null ? _b : "";
+      const idx = typeof val === "number" ? val : parseInt(String(val ?? ""), 10);
+      const name = isNaN(idx) ? "" : (entry.presetNames ?? [])[idx] ?? "";
       if (!name) {
         return;
       }

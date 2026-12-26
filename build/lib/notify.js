@@ -148,9 +148,8 @@ const TEXTS = {
   }
 };
 function notifyText(cat, lang, params) {
-  var _a, _b;
   const t = TEXTS[lang === "de" ? "de" : "en"][cat];
-  return t.replace("%name%", (_a = params.name) != null ? _a : "").replace("%min%", String((_b = params.min) != null ? _b : "")).replace("%tag%", params.tag ? params.tag.charAt(0).toUpperCase() + params.tag.slice(1) : "");
+  return t.replace("%name%", params.name ?? "").replace("%min%", String(params.min ?? "")).replace("%tag%", params.tag ? params.tag.charAt(0).toUpperCase() + params.tag.slice(1) : "");
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

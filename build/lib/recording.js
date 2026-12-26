@@ -183,7 +183,6 @@ function parseFfmpegVersion(out) {
 }
 function probeFfmpeg(bin, timeoutMs = 5e3) {
   return new Promise((resolve) => {
-    var _a;
     let out = "";
     let done = false;
     const timer = {};
@@ -208,7 +207,7 @@ function probeFfmpeg(bin, timeoutMs = 5e3) {
       }
       finish("");
     }, timeoutMs);
-    (_a = child.stdout) == null ? void 0 : _a.on("data", (c) => {
+    child.stdout?.on("data", (c) => {
       if (out.length < 4096) {
         out += c.toString();
       }
@@ -511,7 +510,7 @@ async function remuxToMp4(bin, mkv, timeoutMs, maxBytes, onAudioDropped, run = r
       throw e;
     }
     const out = await run(bin, mkv, remuxArgs(hevc, true), timeoutMs, maxBytes);
-    onAudioDropped == null ? void 0 : onAudioDropped(msg);
+    onAudioDropped?.(msg);
     return out;
   }
 }
@@ -528,20 +527,19 @@ function downloadToBuffer(opts, maxBytes, timeoutMs) {
       }
     };
     timer.id = setTimeout(() => {
-      req == null ? void 0 : req.destroy();
+      req?.destroy();
       finish({ ok: false, error: `timeout after ${Math.round(timeoutMs / 1e3)} s` });
     }, timeoutMs);
     try {
       req = http.request({ ...opts, method: "GET" }, (res) => {
-        var _a;
         if (res.statusCode && res.statusCode >= 400) {
           res.resume();
           finish({ ok: false, error: `HTTP ${res.statusCode}` });
           return;
         }
-        const len = parseInt(String((_a = res.headers["content-length"]) != null ? _a : ""), 10);
+        const len = parseInt(String(res.headers["content-length"] ?? ""), 10);
         if (exceedsLimit(len, maxBytes)) {
-          req == null ? void 0 : req.destroy();
+          req?.destroy();
           finish({ ok: false, tooLarge: true, size: len, error: `${fmtMb(len)} > limit ${fmtMb(maxBytes)}` });
           return;
         }
@@ -550,7 +548,7 @@ function downloadToBuffer(opts, maxBytes, timeoutMs) {
         res.on("data", (c) => {
           size += c.length;
           if (size > maxBytes) {
-            req == null ? void 0 : req.destroy();
+            req?.destroy();
             finish({ ok: false, tooLarge: true, size, error: `more than ${fmtMb(maxBytes)}` });
             return;
           }
@@ -596,7 +594,7 @@ function assertNoBinary(value) {
   if (containsBinary(value)) {
     throw new Error("refusing to put binary data on the ioBroker message bus");
   }
-  const len = Buffer.byteLength(JSON.stringify(value != null ? value : null));
+  const len = Buffer.byteLength(JSON.stringify(value ?? null));
   if (len > MAX_MESSAGE_BYTES) {
     throw new Error(`refusing to put ${len} bytes on the ioBroker message bus`);
   }

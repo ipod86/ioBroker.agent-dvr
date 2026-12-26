@@ -101,9 +101,8 @@ const WIDGET_LABELS = {
   }
 };
 function getWidgetLabels(rawLang) {
-  var _a;
   const lang = (rawLang || "en").toLowerCase();
-  return (_a = WIDGET_LABELS[lang]) != null ? _a : WIDGET_LABELS.en;
+  return WIDGET_LABELS[lang] ?? WIDGET_LABELS.en;
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
