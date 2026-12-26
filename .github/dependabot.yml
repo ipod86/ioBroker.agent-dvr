@@ -21,6 +21,10 @@ updates:
       - dependency-name: '@types/node'
         update-types:
           - 'version-update:semver-major'
+      # typescript 7 is not yet supported by typescript-eslint (@iobroker/eslint-config)
+      - dependency-name: 'typescript'
+        update-types:
+          - 'version-update:semver-major'
 
   - package-ecosystem: 'npm'
     directory: '/src-admin'
@@ -34,6 +38,18 @@ updates:
     versioning-strategy: 'increase'
     cooldown:
       default-days: 7
+    ignore:
+      # @iobroker/adapter-react-v5 requires @mui 6.x (uses Grid2, removed in later majors)
+      - dependency-name: '@mui/material'
+        update-types:
+          - 'version-update:semver-major'
+      - dependency-name: '@mui/icons-material'
+        update-types:
+          - 'version-update:semver-major'
+      # typescript 7 is not yet supported by typescript-eslint (@iobroker/eslint-config)
+      - dependency-name: 'typescript'
+        update-types:
+          - 'version-update:semver-major'
 
   - package-ecosystem: 'npm'
     directory: '/src-webcomponents'
