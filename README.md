@@ -704,7 +704,7 @@ e.g. `http://192.168.1.10:8082/agent-dvr.0/photos/cam_8_Reolink/grab1.jpg` (also
 ## License
 MIT License
 
-Copyright (c) 2026 ipod86 <david@graef.email>
+Copyright (c) 2026-2027 ipod86 <david@graef.email>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
